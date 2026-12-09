@@ -1,220 +1,220 @@
 
 (function () {
-
-   
-    const preloader = document.getElementById('preloader');
-    const preloaderParticles = document.getElementById('preloaderParticles');
-
-
-    const isMobile = window.innerWidth <= 880;
-    const preloaderDotCount = isMobile ? 10 : 25;
-    if (preloaderParticles) {
-        for (let i = 0; i < preloaderDotCount; i++) {
-            const dot = document.createElement('div');
-            dot.className = 'preloader-dot';
-            dot.style.left = Math.random() * 100 + '%';
-            dot.style.top = Math.random() * 100 + '%';
-            dot.style.setProperty('--dx', (Math.random() - 0.5) * 150 + 'px');
-            dot.style.setProperty('--dy', (Math.random() - 0.5) * 150 + 'px');
-            dot.style.setProperty('--dur', (1.5 + Math.random() * 2) + 's');
-            dot.style.setProperty('--delay', (Math.random() * 1.5) + 's');
-            const size = (2 + Math.random() * 3) + 'px';
-            dot.style.width = size;
-            dot.style.height = size;
-            dot.style.background = ['#3dd3ff', '#6c63ff', '#ff6bca', '#fff'][Math.floor(Math.random() * 4)];
-            preloaderParticles.appendChild(dot);
-        }
-    }
-
-  
-    function dismissPreloader() {
-        if (!preloader) return;
-        preloader.classList.add('exit');
-        setTimeout(() => {
-            document.body.classList.remove('loading');
-            document.body.classList.add('loaded');
-        }, 300);
-        setTimeout(() => {
-            preloader.classList.add('done');
-        }, 1200);
-    }
-
-
-    setTimeout(dismissPreloader, 3000);
-
- 
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                e.preventDefault();
-                const navH = document.querySelector('.nav').offsetHeight;
-                const top = target.getBoundingClientRect().top + window.scrollY - navH - 20;
-                window.scrollTo({ top, behavior: 'smooth' });
-            }
-        });
-    });
-
-    
-    const progressBar = document.getElementById('scroll-progress');
-    function updateProgress() {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-        progressBar.style.width = percent + '%';
-    }
-    window.addEventListener('scroll', updateProgress, { passive: true });
-
-    
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktopEffects = !reduceMotion && window.matchMedia('(min-width: 881px) and (hover: hover) and (pointer: fine)').matches;
     const nav = document.querySelector('.nav');
     const navLinks = document.querySelectorAll('.nav-links a');
     const sections = document.querySelectorAll('section[id]');
+    const hero = document.querySelector('.hero');
+    const progressBar = document.getElementById('scroll-progress');
+    const scrollTopBtn = document.getElementById('scrollTop');
+    const scrollBehavior = reduceMotion ? 'instant' : 'smooth';
+    let activeSection;
+    let scrollFrame = 0;
 
-    function updateNav() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', event => {
+            const target = document.getElementById(anchor.hash.slice(1));
+            if (!target) return;
+            event.preventDefault();
+            const top = target.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 20;
+            window.scrollTo({ top, behavior: scrollBehavior });
+        });
+    });
+    scrollTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: scrollBehavior });
+    });
+
+    function updateScroll() {
+        scrollFrame = 0;
         const scrollY = window.scrollY;
-
-      
-        if (scrollY > 50) {
-            nav.classList.add('scrolled');
-        } else {
-            nav.classList.remove('scrolled');
-        }
-
-      
+        const viewportHeight = window.innerHeight;
+        const maxScroll = document.documentElement.scrollHeight - viewportHeight;
         let current = '';
         sections.forEach(section => {
             const top = section.offsetTop - 120;
-            const bottom = top + section.offsetHeight;
-            if (scrollY >= top && scrollY < bottom) {
-                current = section.getAttribute('id');
-            }
+            if (scrollY >= top && scrollY < top + section.offsetHeight) current = section.id;
         });
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === '#' + current) {
-                link.classList.add('active');
-            }
+
+        progressBar.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0})`;
+        nav.classList.toggle('scrolled', scrollY > 50);
+        scrollTopBtn.classList.toggle('visible', scrollY > 400);
+        if (current !== activeSection) {
+            activeSection = current;
+            navLinks.forEach(link => link.classList.toggle('active', link.hash === '#' + current));
+        }
+        if (desktopEffects) {
+            hero.style.transform = `translateY(${Math.min(scrollY, viewportHeight) * 0.3}px)`;
+            hero.style.opacity = Math.max(0, 1 - scrollY / (viewportHeight * 0.8));
+        }
+    }
+
+    function scheduleScrollUpdate() {
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+    }
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+    scheduleScrollUpdate();
+
+    if (!('IntersectionObserver' in window)) return;
+
+    if (navigator.pdfViewerEnabled !== false) {
+        const previews = new IntersectionObserver(entries => {
+            entries.forEach(({ isIntersecting, target: card }) => {
+                if (!isIntersecting) return;
+                previews.unobserve(card);
+                const preview = document.createElement('object');
+                preview.className = 'cert-preview';
+                preview.type = 'application/pdf';
+                preview.data = card.href + '#page=1&zoom=page-width&pagemode=none&toolbar=0&navpanes=0';
+                preview.setAttribute('aria-label', 'Certificate preview');
+                card.firstElementChild.replaceWith(preview);
+            });
+        }, { rootMargin: '160px 0px' });
+
+        document.querySelectorAll('.cert-card[href$=".pdf"]').forEach(card => {
+            card.firstElementChild.classList.add('cert-preview', 'cert-preview-placeholder');
+            card.firstElementChild.setAttribute('aria-hidden', 'true');
+            previews.observe(card);
         });
     }
-    window.addEventListener('scroll', updateNav, { passive: true });
 
-   
-    const scrollTopBtn = document.getElementById('scrollTop');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 400) {
-            scrollTopBtn.classList.add('visible');
-        } else {
-            scrollTopBtn.classList.remove('visible');
+    if (reduceMotion) return;
+    document.documentElement.classList.add('motion-ready');
+
+    if (desktopEffects) {
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+        const particles = [];
+        const PARTICLE_COUNT = 36;
+
+        function resizeCanvas() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
         }
-    }, { passive: true });
-    scrollTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
-   
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let W, H;
-    const particles = [];
-    const PARTICLE_COUNT = isMobile ? 15 : 60;
-
-    function resizeCanvas() {
-        W = canvas.width = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    class Particle {
-        constructor() {
-            this.reset();
-            this.y = Math.random() * H;
+        class Particle {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * H;
+            }
+            reset() {
+                this.x = Math.random() * W;
+                this.y = H + 10;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speedY = Math.random() * 0.4 + 0.1;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.35 + 0.1;
+                this.pulse = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.y -= this.speedY * 2;
+                this.x += this.speedX * 2 + Math.sin(this.pulse) * 0.3;
+                this.pulse += 0.02;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                const alpha = this.opacity * (0.6 + 0.4 * Math.sin(this.pulse));
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(61, 211, 255, ${alpha})`;
+                ctx.fill();
+            }
         }
-        reset() {
-            this.x = Math.random() * W;
-            this.y = H + 10;
-            this.size = Math.random() * 2.5 + 0.5;
-            this.speedY = Math.random() * 0.4 + 0.1;
-            this.speedX = (Math.random() - 0.5) * 0.3;
-            this.opacity = Math.random() * 0.35 + 0.1;
-            this.pulse = Math.random() * Math.PI * 2;
-        }
-        update() {
-            this.y -= this.speedY;
-            this.x += this.speedX + Math.sin(this.pulse) * 0.15;
-            this.pulse += 0.01;
-            if (this.y < -10) this.reset();
-        }
-        draw() {
-            const alpha = this.opacity * (0.6 + 0.4 * Math.sin(this.pulse));
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(61, 211, 255, ${alpha})`;
-            ctx.fill();
-        }
-    }
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
 
-    function drawLines() {
-        for (let i = 0; i < particles.length; i++) {
-            for (let j = i + 1; j < particles.length; j++) {
-                const dx = particles[i].x - particles[j].x;
-                const dy = particles[i].y - particles[j].y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 100) {
-                    ctx.beginPath();
-                    ctx.moveTo(particles[i].x, particles[i].y);
-                    ctx.lineTo(particles[j].x, particles[j].y);
-                    ctx.strokeStyle = `rgba(61,211,255,${0.05 * (1 - dist / 100)})`;
-                    ctx.lineWidth = 0.5;
-                    ctx.stroke();
+        function drawLines() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distanceSquared = dx * dx + dy * dy;
+                    if (distanceSquared < 10000) {
+                        const dist = Math.sqrt(distanceSquared);
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(61,211,255,${0.05 * (1 - dist / 100)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
                 }
             }
         }
+
+        const interval = 1000 / 30;
+        let particleFrame = 0;
+        let lastFrame = 0;
+
+        function animateParticles(time) {
+            particleFrame = requestAnimationFrame(animateParticles);
+            if (time - lastFrame < interval) return;
+            lastFrame = time - (time - lastFrame) % interval;
+            ctx.clearRect(0, 0, W, H);
+            particles.forEach(p => { p.update(); p.draw(); });
+            drawLines();
+        }
+
+        function updateParticleLoop() {
+            if (document.hidden) {
+                cancelAnimationFrame(particleFrame);
+                particleFrame = 0;
+            } else if (!particleFrame) {
+                lastFrame = performance.now();
+                particleFrame = requestAnimationFrame(animateParticles);
+            }
+        }
+        if (ctx) {
+            updateParticleLoop();
+            document.addEventListener('visibilitychange', updateParticleLoop);
+        }
+
+        const cursor = document.getElementById('cursor');
+        const mouse = { x: 0, y: 0 };
+        const pos = { x: 0, y: 0 };
+        let cursorFrame = 0;
+        let pointerInside = false;
+
+        window.addEventListener('pointermove', event => {
+            if (event.pointerType !== 'mouse') return;
+            mouse.x = event.clientX;
+            mouse.y = event.clientY;
+            if (!pointerInside) {
+                pointerInside = true;
+                pos.x = mouse.x;
+                pos.y = mouse.y;
+                cursor.style.display = 'block';
+            }
+            if (!cursorFrame) cursorFrame = requestAnimationFrame(renderCursor);
+        }, { passive: true });
+
+        document.documentElement.addEventListener('pointerleave', () => {
+            pointerInside = false;
+            cursor.style.display = 'none';
+            cancelAnimationFrame(cursorFrame);
+            cursorFrame = 0;
+        });
+
+        document.querySelectorAll('a, .btn, button, .project, .skill, .contact-link').forEach(element => {
+            element.addEventListener('mouseenter', () => cursor.classList.add('big'));
+            element.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+        });
+
+        function renderCursor() {
+            cursorFrame = 0;
+            pos.x += (mouse.x - pos.x) * 0.18;
+            pos.y += (mouse.y - pos.y) * 0.18;
+            cursor.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
+            if (Math.abs(mouse.x - pos.x) > 0.5 || Math.abs(mouse.y - pos.y) > 0.5) {
+                cursorFrame = requestAnimationFrame(renderCursor);
+            }
+        }
     }
 
-    function animateParticles() {
-        ctx.clearRect(0, 0, W, H);
-        particles.forEach(p => { p.update(); p.draw(); });
-        if (!isMobile) drawLines();
-        requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-
-   
-    const cursor = document.getElementById('cursor');
-    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    let pos = { x: mouse.x, y: mouse.y };
-
-    function lerp(a, b, t) { return a + (b - a) * t; }
-
-    window.addEventListener('mousemove', e => {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        cursor.style.display = 'block';
-    });
-
-    const interactive = Array.from(document.querySelectorAll('a, .btn, button, .project, .skill, .contact-link'));
-    interactive.forEach(el => {
-        el.addEventListener('mouseenter', () => cursor.classList.add('big'));
-        el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
-    });
-
-    window.addEventListener('mousedown', () => {
-        cursor.classList.add('press');
-        setTimeout(() => cursor.classList.remove('press'), 150);
-    });
-
-    function renderCursor() {
-        pos.x = lerp(pos.x, mouse.x, 0.1);
-        pos.y = lerp(pos.y, mouse.y, 0.1);
-        cursor.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
-        requestAnimationFrame(renderCursor);
-    }
-    renderCursor();
-
-   
     const roleEl = document.querySelector('.hero-role');
     if (roleEl) {
         const fullText = roleEl.textContent.trim();
@@ -231,7 +231,7 @@
         setTimeout(typeChar, 600);
     }
 
-   
+
     const revealEls = document.querySelectorAll('.section, .quote-section, .contact-grid, .hero-cta');
     revealEls.forEach(el => {
         if (!el.classList.contains('reveal') && !el.classList.contains('reveal-scale') && !el.classList.contains('reveal-left')) {
@@ -260,22 +260,7 @@
             }
         });
     }, { threshold: 0.15 });
-    const skillsContainer = document.querySelector('.skills-grid');
-    if (skillsContainer) skillObs.observe(skillsContainer);
     document.querySelectorAll('.skills-grid').forEach(grid => skillObs.observe(grid));
-
-    document.querySelectorAll('.cert-card[href$=".pdf"]').forEach(card => {
-        const pdfHref = card.getAttribute('href');
-        if (!pdfHref) return;
-
-        const preview = document.createElement('object');
-        preview.className = 'cert-preview';
-        preview.type = 'application/pdf';
-        preview.data = `${pdfHref}#page=1&zoom=page-width&pagemode=none&toolbar=0&navpanes=0`;
-        preview.setAttribute('aria-label', 'Certificate preview');
-
-        card.insertBefore(preview, card.firstChild);
-    });
 
     const titleObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -332,7 +317,7 @@
     });
 
     const photo = document.querySelector('.photo');
-    if (photo) {
+    if (desktopEffects && photo) {
         photo.addEventListener('mousemove', e => {
             const r = photo.getBoundingClientRect();
             const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
@@ -376,20 +361,6 @@
             item.style.transform = 'translateX(0)';
         }, i * 100 + 800);
     });
-
-    // ========== PARALLAX ON SCROLL (hero — desktop only) ==========
-    if (!isMobile) {
-        const heroSection = document.querySelector('.hero');
-        if (heroSection) {
-            window.addEventListener('scroll', () => {
-                const scrolled = window.scrollY;
-                if (scrolled < window.innerHeight) {
-                    heroSection.style.transform = `translateY(${scrolled * 0.3}px)`;
-                    heroSection.style.opacity = 1 - (scrolled / (window.innerHeight * 0.8));
-                }
-            }, { passive: true });
-        }
-    }
 
     // ========== COUNTER ANIMATION (for future stats) ==========
     window.animateCounter = function (el, target, duration = 2000) {
@@ -523,7 +494,7 @@
     });
 
     // ========== MOUSE TRAIL SPARKLES (desktop only) ==========
-    if (!isMobile) {
+    if (desktopEffects) {
         let sparkleThrottle = 0;
         document.addEventListener('mousemove', e => {
             const now = Date.now();
@@ -629,44 +600,6 @@
         quoteObs.observe(quoteText);
     }
 
-    // ========== SMOOTH PARALLAX FOR SECTIONS (desktop only) ==========
-    if (!isMobile) {
-        const parallaxSections = document.querySelectorAll('.section');
-        window.addEventListener('scroll', () => {
-            const scrollY = window.scrollY;
-            parallaxSections.forEach(section => {
-                const rect = section.getBoundingClientRect();
-                if (rect.top < window.innerHeight && rect.bottom > 0) {
-                    const depth = (rect.top / window.innerHeight) * 15;
-                    const label = section.querySelector('.section-label');
-                    const title = section.querySelector('.section-title');
-                    if (label) label.style.transform = `translateY(${depth}px)`;
-                    if (title) title.style.transform = `translateY(${depth * 0.5}px)`;
-                }
-            });
-        }, { passive: true });
-    }
-
-    // ========== MOUSE REPEL PARTICLES ==========
-    let mousePos = { x: -1000, y: -1000 };
-    document.addEventListener('mousemove', e => {
-        mousePos.x = e.clientX;
-        mousePos.y = e.clientY;
-    });
-    // Enhance particle update to repel from mouse
-    const origUpdate = Particle.prototype.update;
-    Particle.prototype.update = function () {
-        origUpdate.call(this);
-        const dx = this.x - mousePos.x;
-        const dy = this.y - (mousePos.y + window.scrollY);
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120 && dist > 0) {
-            const force = (120 - dist) / 120 * 1.5;
-            this.x += (dx / dist) * force;
-            this.y += (dy / dist) * force;
-        }
-    };
-
     // ========== AURORA GRADIENT BLOB BEHIND HERO ==========
     const auroraBlob = document.createElement('div');
     auroraBlob.className = 'aurora-blob';
@@ -682,20 +615,6 @@
             link.classList.remove('nav-wave');
         });
     });
-
-    // ========== SCROLL VELOCITY GLOW ==========
-    let lastScroll = 0;
-    let scrollVelocity = 0;
-    const progressGlow = document.getElementById('scroll-progress');
-    window.addEventListener('scroll', () => {
-        scrollVelocity = Math.abs(window.scrollY - lastScroll);
-        lastScroll = window.scrollY;
-        const glow = Math.min(scrollVelocity * 0.8, 30);
-        if (progressGlow) {
-            progressGlow.style.boxShadow = `0 0 ${glow + 10}px rgba(61,211,255,${0.4 + glow * 0.02}), 0 0 ${glow + 40}px rgba(108,99,255,0.15)`;
-            progressGlow.style.height = Math.min(3 + scrollVelocity * 0.1, 6) + 'px';
-        }
-    }, { passive: true });
 
     // ========== FLOATING EMOJI BURST ON ACHIEVEMENT HOVER ==========
     document.querySelectorAll('.achievement-item, .cert-card').forEach(el => {
@@ -724,17 +643,6 @@
             heroName.classList.remove('glitch-active');
         });
     }
-
-    // ========== LIGHT STREAK ON SCROLL ==========
-    const lightStreak = document.createElement('div');
-    lightStreak.className = 'light-streak';
-    document.body.appendChild(lightStreak);
-    let streakTimeout;
-    window.addEventListener('scroll', () => {
-        lightStreak.classList.add('active');
-        clearTimeout(streakTimeout);
-        streakTimeout = setTimeout(() => lightStreak.classList.remove('active'), 300);
-    }, { passive: true });
 
     // ========== SECTION DIVIDER ANIMATED DOTS ==========
     document.querySelectorAll('.section + .section').forEach(section => {

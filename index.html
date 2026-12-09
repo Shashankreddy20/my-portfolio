@@ -4,6 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Shashank Bokka — Resume</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="sshank.js" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <style>
         :root{
@@ -71,8 +74,9 @@
         #scroll-progress{
             position:fixed;top:0;left:0;height:3px;
             background:linear-gradient(90deg,var(--accent),var(--accent2));
-            z-index:10001;width:0;
-            transition:width 0.1s linear;
+            z-index:10001;width:100%;
+            transform:scaleX(0);transform-origin:left;
+            transition:transform 0.1s linear;
             box-shadow:0 0 10px var(--accent);
         }
 
@@ -179,6 +183,7 @@
             width:400px;height:470px;border-radius:30px;overflow:hidden;
             position:relative;
         }
+        .photo picture{display:block;width:100%;height:100%}
         .photo img,.photo .avatar-placeholder{width:100%;height:100%;object-fit:cover;display:block}
 
         /* Bottom overlay with name + role */
@@ -511,8 +516,8 @@
             filter:drop-shadow(0 0 10px rgba(245,158,11,0.35));
         }
         /* Stagger skill entrance */
-        .skill{opacity:0;transform:translateY(20px) scale(0.95)}
-        .skill.pop-in{animation:popIn 0.5s cubic-bezier(.16,1,.3,1) forwards}
+        .motion-ready .skill{opacity:0;transform:translateY(20px) scale(0.95)}
+        .motion-ready .skill.pop-in{animation:popIn 0.5s cubic-bezier(.16,1,.3,1) forwards}
         @keyframes popIn{
             0%{opacity:0;transform:translateY(20px) scale(0.95)}
             60%{transform:translateY(-3px) scale(1.02)}
@@ -726,9 +731,14 @@
             height:130px;
             border:1px solid var(--border);
             border-radius:10px;
+            display:block;
             background:#fff;
             margin-bottom:12px;
             pointer-events:none;
+        }
+        .cert-preview-placeholder{
+            display:grid;place-items:center;
+            background:var(--glass2);color:var(--accent);font-size:26px;
         }
         .cert-card h4{
             color:#fff;font-size:14px;font-weight:600;
@@ -785,26 +795,26 @@
         }
 
         /* ========== SCROLL REVEAL ========== */
-        .reveal{
+        .motion-ready .reveal{
             opacity:0;transform:translateY(40px);
             transition:opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1);
         }
-        .reveal.visible{opacity:1;transform:translateY(0)}
-        .reveal-left{
+        .motion-ready .reveal.visible{opacity:1;transform:translateY(0)}
+        .motion-ready .reveal-left{
             opacity:0;transform:translateX(-50px);
             transition:opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1);
         }
-        .reveal-left.visible{opacity:1;transform:translateX(0)}
-        .reveal-right{
+        .motion-ready .reveal-left.visible{opacity:1;transform:translateX(0)}
+        .motion-ready .reveal-right{
             opacity:0;transform:translateX(50px);
             transition:opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1);
         }
-        .reveal-right.visible{opacity:1;transform:translateX(0)}
-        .reveal-scale{
+        .motion-ready .reveal-right.visible{opacity:1;transform:translateX(0)}
+        .motion-ready .reveal-scale{
             opacity:0;transform:scale(0.9);
             transition:opacity 0.8s cubic-bezier(.16,1,.3,1), transform 0.8s cubic-bezier(.16,1,.3,1);
         }
-        .reveal-scale.visible{opacity:1;transform:scale(1)}
+        .motion-ready .reveal-scale.visible{opacity:1;transform:scale(1)}
 
         /* ========== WORD REVEAL ANIMATION ========== */
         .word-reveal{
@@ -897,12 +907,12 @@
         }
 
         /* ========== SKILL POP-IN ========== */
-        .skill{
+        .motion-ready .skill{
             opacity:0;
             transform:scale(0.7) translateY(15px);
             transition:opacity 0.5s cubic-bezier(.16,1,.3,1), transform 0.5s cubic-bezier(.16,1,.3,1), border-color 0.3s, box-shadow 0.3s;
         }
-        .skill.pop-in{
+        .motion-ready .skill.pop-in{
             opacity:1;
             transform:scale(1) translateY(0);
         }
@@ -997,26 +1007,6 @@
             -webkit-text-fill-color:white;
         }
 
-        /* ========== LIGHT STREAK ========== */
-        .light-streak{
-            position:fixed;
-            top:0;right:0;bottom:0;
-            width:2px;
-            background:linear-gradient(to bottom, transparent, var(--accent), var(--accent2), transparent);
-            opacity:0;
-            z-index:9999;
-            pointer-events:none;
-            transition:opacity 0.2s;
-        }
-        .light-streak.active{
-            opacity:0.4;
-            animation:streakSlide 0.5s ease-out;
-        }
-        @keyframes streakSlide{
-            0%{transform:translateY(-100%)}
-            100%{transform:translateY(0)}
-        }
-
         /* ========== SECTION DIVIDER DOTS ========== */
         .section-dots{
             display:flex;
@@ -1107,7 +1097,6 @@
             backdrop-filter:blur(2px);
         }
         #cursor.big{width:52px;height:52px;border-color:rgba(245,158,11,0.6);background:rgba(245,158,11,0.04)}
-        #cursor.press{transform:translate(-50%,-50%) scale(0.75) !important}
 
         /* ========== PHOTO ANIMATIONS ========== */
         .photo{transition:transform 0.5s cubic-bezier(.25,.46,.45,.94)}
@@ -1448,209 +1437,11 @@
         }
     </style>
     <style>
-        /* ========== PRELOADER / INTRO ANIMATION ========== */
-        body.loading{overflow:hidden}
-        body.loading .nav,
-        body.loading .hero,
-        body.loading .main-content,
-        body.loading footer,
-        body.loading .scroll-top,
-        body.loading #scroll-progress,
-        body.loading #particles,
-        body.loading #cursor{
-            opacity:0;
-            pointer-events:none;
-        }
-
-        #preloader{
-            position:fixed;inset:0;z-index:99999;
-            display:flex;align-items:center;justify-content:center;
-            pointer-events:all;
-            background:var(--bg);
-        }
-        #preloader.done{pointer-events:none;display:none}
-
-        .preloader-bg{
-            position:absolute;inset:0;
-            background:radial-gradient(ellipse at center, rgba(245,158,11,0.06) 0%, var(--bg) 70%);
-            z-index:1;
-        }
-
-        .preloader-content{
-            position:relative;z-index:3;
-            display:flex;flex-direction:column;align-items:center;
-            justify-content:center;
-        }
-
-        /* ---- Line 1: "Welcome" ---- */
-        .preloader-line1{
-            font-family:'Playfair Display',serif;
-            font-size:clamp(36px, 8vw, 72px);
-            font-weight:700;
-            background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);
-            background-size:200% 200%;
-            -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-            background-clip:text;
-            animation:preGradShift 2s ease infinite,
-                       textRevealIn 0.9s 0.1s cubic-bezier(.16,1,.3,1) both;
-            letter-spacing:3px;
-            position:relative;
-        }
-        .preloader-line1::after{
-            content:'Welcome';
-            position:absolute;left:0;top:0;
-            background:inherit;-webkit-background-clip:text;background-clip:text;
-            -webkit-text-fill-color:transparent;
-            filter:blur(18px);opacity:0.4;z-index:-1;
-        }
-
-        /* ---- Line 2: "to my Portfolio" ---- */
-        .preloader-line2{
-            font-family:'Inter',sans-serif;
-            font-size:clamp(14px, 3vw, 22px);
-            font-weight:400;
-            color:var(--muted-light);
-            letter-spacing:6px;
-            text-transform:uppercase;
-            margin-top:8px;
-            opacity:0;
-            animation:textSlideUp 0.8s 0.7s cubic-bezier(.16,1,.3,1) forwards;
-        }
-        .preloader-line2 .highlight{
-            font-weight:700;
-            color:transparent;
-            background:linear-gradient(90deg,var(--accent),var(--accent2));
-            -webkit-background-clip:text;background-clip:text;
-        }
-
-        /* ---- Decorative line ---- */
-        .preloader-divider{
-            width:0;height:2px;
-            background:linear-gradient(90deg,var(--accent),var(--accent2));
-            border-radius:2px;margin-top:20px;
-            animation:dividerGrow 0.8s 0.5s cubic-bezier(.16,1,.3,1) forwards;
-            box-shadow:0 0 12px rgba(245,158,11,0.4);
-        }
-        @keyframes dividerGrow{
-            0%{width:0;opacity:0}
-            100%{width:120px;opacity:1}
-        }
-
-        /* ---- Sparkle dots ---- */
-        .preloader-sparkles{
-            position:absolute;inset:0;z-index:2;
-            overflow:hidden;pointer-events:none;
-        }
-        .preloader-dot{
-            position:absolute;
-            border-radius:50%;
-            opacity:0;
-            animation:sparkleFloat var(--dur) var(--delay) ease-in-out forwards;
-        }
-        @keyframes sparkleFloat{
-            0%{opacity:0;transform:translate(0,0) scale(0)}
-            30%{opacity:0.7;transform:translate(calc(var(--dx)*0.5),calc(var(--dy)*0.5)) scale(1)}
-            100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}
-        }
-
-        /* ---- Shared keyframes ---- */
-        @keyframes textRevealIn{
-            0%{opacity:0;transform:translateY(40px) scale(0.85);filter:blur(12px)}
-            50%{filter:blur(2px)}
-            100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
-        }
-        @keyframes textSlideUp{
-            0%{opacity:0;transform:translateY(20px);letter-spacing:12px;filter:blur(4px)}
-            100%{opacity:1;transform:translateY(0);letter-spacing:6px;filter:blur(0)}
-        }
-        @keyframes preGradShift{
-            0%,100%{background-position:0% 50%}
-            50%{background-position:100% 50%}
-        }
-
-        /* ---- Exit ---- */
-        #preloader.exit .preloader-content{
-            animation:preloaderZoomOut 0.7s cubic-bezier(.4,0,1,1) forwards;
-        }
-        @keyframes preloaderZoomOut{
-            0%{opacity:1;transform:scale(1);filter:blur(0)}
-            100%{opacity:0;transform:scale(1.4);filter:blur(16px)}
-        }
-        #preloader.exit .preloader-bg{
-            animation:bgFadeOut 0.7s 0.2s ease forwards;
-        }
-        @keyframes bgFadeOut{to{opacity:0}}
-        #preloader.exit .preloader-sparkles{
-            animation:preloaderZoomOut 0.5s ease forwards;
-        }
-        #preloader.exit{
-            animation:preloaderFinal 0.1s 0.9s forwards;
-        }
-        @keyframes preloaderFinal{to{visibility:hidden}}
-
-        /* ---- Page reveal after preloader ---- */
-        body.loaded .nav{
-            animation:pageRevealDown 0.8s 0.1s cubic-bezier(.16,1,.3,1) both;
-        }
-        body.loaded .hero{
-            animation:pageRevealUp 1s 0.2s cubic-bezier(.16,1,.3,1) both;
-        }
-        body.loaded .main-content{
-            animation:pageRevealUp 0.8s 0.35s cubic-bezier(.16,1,.3,1) both;
-        }
-        body.loaded footer{
-            animation:pageRevealUp 0.8s 0.45s cubic-bezier(.16,1,.3,1) both;
-        }
-        body.loaded #particles,
-        body.loaded #cursor,
-        body.loaded .scroll-top,
-        body.loaded #scroll-progress{
-            animation:pageFade 0.6s 0.3s ease both;
-        }
-        @keyframes pageRevealDown{
-            from{opacity:0;transform:translateY(-30px)}
-            to{opacity:1;transform:translateY(0)}
-        }
-        @keyframes pageRevealUp{
-            from{opacity:0;transform:translateY(40px)}
-            to{opacity:1;transform:translateY(0)}
-        }
-        @keyframes pageFade{
-            from{opacity:0}to{opacity:1}
-        }
-
-        /* ============================================================
-           MOBILE ANIMATION OPTIMIZATIONS (max 880px)
-           Keep desktop untouched — only simplify for phones/tablets
-           ============================================================ */
         @media(max-width:880px){
-            /* Preloader: remove blur/scale, use simple fade */
-            .preloader-line1{
-                animation:preGradShift 2s ease infinite,
-                           mobileFadeUp 0.8s 0.1s ease both !important;
-            }
-            .preloader-line1::after{display:none}
-            .preloader-line2{
-                animation:mobileFadeUp 0.7s 0.6s ease forwards !important;
-            }
-            .preloader-divider{
-                animation:dividerGrow 0.6s 0.4s ease forwards !important;
-            }
-            #preloader.exit .preloader-content{
-                animation:mobileFadeOut 0.5s ease forwards !important;
-            }
-            #preloader.exit .preloader-sparkles{
-                animation:mobileFadeOut 0.4s ease forwards !important;
-            }
             @keyframes mobileFadeUp{
                 0%{opacity:0;transform:translateY(20px)}
                 100%{opacity:1;transform:translateY(0)}
             }
-            @keyframes mobileFadeOut{
-                0%{opacity:1;transform:scale(1)}
-                100%{opacity:0;transform:scale(1.05)}
-            }
-
             /* Remove heavy blur animations from tagline */
             .tagline-line-1{
                 animation:mobileTagline 0.8s 0.3s ease both !important;
@@ -1666,12 +1457,6 @@
             /* Simpler hero entrances */
             .hero-left{animation:mobileFadeUp 0.8s ease both !important}
             .hero-right{animation:mobileFadeUp 0.8s 0.15s ease both !important}
-
-            /* Simplify page reveal — no translateY bounce */
-            body.loaded .nav{animation:mobileFadeUp 0.5s 0.1s ease both !important}
-            body.loaded .hero{animation:mobileFadeUp 0.6s 0.15s ease both !important}
-            body.loaded .main-content{animation:mobileFadeUp 0.5s 0.25s ease both !important}
-            body.loaded footer{animation:mobileFadeUp 0.5s 0.3s ease both !important}
 
             /* Tone down hero text effects on mobile */
             .hero-name-block h1,
@@ -1692,34 +1477,20 @@
                 opacity:0.4 !important;
             }
 
-            /* Hide sparkle trail & light streak on mobile */
-            .sparkle{display:none !important}
-            .light-streak{display:none !important}
-
-            /* Reduce particle canvas opacity */
-            #particles{opacity:0.4}
-
             /* Simplify scroll reveal — no transform, just fade */
-            .reveal{
+            .motion-ready .reveal{
                 transform:none !important;
                 transition:opacity 0.6s ease !important;
             }
-            .reveal.visible{opacity:1 !important}
+            .motion-ready .reveal.visible{opacity:1 !important}
 
-            /* Disable section parallax shifting */
-            .section-label,.section-title{
-                transform:none !important;
-            }
         }
 
-        /* Extra optimizations for phones */
+        @media(max-width:880px), (hover:none), (prefers-reduced-motion:reduce){
+            #particles,#cursor{display:none}
+        }
+
         @media(max-width:480px){
-            /* Hide particles entirely on small phones */
-            #particles{display:none !important}
-
-            /* Simpler preloader sparkles */
-            .preloader-dot{animation-duration:1.5s !important}
-
             /* No photo pulse glow on small screens */
             .photo{animation:none !important}
 
@@ -1807,23 +1578,22 @@
             from{transform:translate(-50%,-50%) rotate(0deg)}
             to  {transform:translate(-50%,-50%) rotate(360deg)}
         }
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation:none !important;transition:none !important}
+            html{scroll-behavior:auto}
+            .hero-greeting,.hero-name-block h1,.hero-name-block h1 .first-line,
+            .hero-role-block h2,.hero-role-block .role-sub,.stat-number,
+            .tagline-line-1,.tagline-line-2,.word-reveal,.gradient-reveal,footer{
+                opacity:1;
+            }
+        }
+
         @keyframes orbitCounterSpin{
             from{transform:translateX(-50%) translateY(-50%) rotate(0deg)}
             to  {transform:translateX(-50%) translateY(-50%) rotate(-360deg)}
         }
     </style>
-<body class="loading">
-
-<!-- ========== PRELOADER / INTRO ANIMATION ========== -->
-<div id="preloader">
-    <div class="preloader-bg"></div>
-    <div class="preloader-content">
-        <div class="preloader-line1">Welcome</div>
-        <div class="preloader-line2">to my <span class="highlight">Portfolio</span></div>
-        <div class="preloader-divider"></div>
-    </div>
-    <div class="preloader-sparkles" id="preloaderParticles"></div>
-</div>
+<body>
 
 <!-- Scroll progress indicator -->
 <div id="scroll-progress" aria-hidden="true"></div>
@@ -1850,7 +1620,10 @@
 
         <div class="hero-photo-wrapper">
             <div class="photo">
-                <img src="profile.png" alt="Shashank Bokka" />
+                <picture>
+                    <source srcset="profile.webp" type="image/webp">
+                    <img src="profile.png" alt="Shashank Bokka" width="960" height="1130" fetchpriority="high">
+                </picture>
             </div>
             <div class="hero-badge-wrap">
                 <div class="status-badge">
@@ -1941,15 +1714,15 @@
         <div class="section-label">Expertise</div>
         <h2 class="section-title">Technical Skills</h2>
         <div class="skills-grid">
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++ logo" loading="lazy">C++</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java logo" loading="lazy">Java</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" alt="C logo" loading="lazy">C</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python logo" loading="lazy">Python</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML and CSS logo" loading="lazy">HTML & CSS</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js logo" loading="lazy">Node.js</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL logo" loading="lazy">MySQL</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" alt="AWS logo" loading="lazy">AWS</div>
-            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="DevOps logo" loading="lazy">DevOps</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++ logo" loading="lazy" decoding="async">C++</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" alt="Java logo" loading="lazy" decoding="async">Java</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg" alt="C logo" loading="lazy" decoding="async">C</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python logo" loading="lazy" decoding="async">Python</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" alt="HTML and CSS logo" loading="lazy" decoding="async">HTML & CSS</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" alt="Node.js logo" loading="lazy" decoding="async">Node.js</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="MySQL logo" loading="lazy" decoding="async">MySQL</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg" alt="AWS logo" loading="lazy" decoding="async">AWS</div>
+            <div class="skill"><img class="skill-logo" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="DevOps logo" loading="lazy" decoding="async">DevOps</div>
         </div>
 
         <h2 class="section-title" style="margin-top:48px">Soft Skills</h2>
@@ -1968,7 +1741,7 @@
             <a href="https://github.com/Shashankreddy20/gift" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
             <div class="project">
                 <div class="project-img">
-                    <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=300&fit=crop&crop=center" alt="AI Chatbot for Gift Suggester" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=300&fit=crop&crop=center" alt="AI Chatbot for Gift Suggester" loading="lazy" decoding="async">
                     <div class="project-img-overlay"></div>
                 </div>
                 <div class="project-body">
@@ -1983,7 +1756,7 @@
             <a href="https://github.com/Shashankreddy20/os-" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">
             <div class="project">
                 <div class="project-img">
-                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=300&fit=crop&crop=center" alt="OS-based Resource Management System" loading="lazy">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=300&fit=crop&crop=center" alt="OS-based Resource Management System" loading="lazy" decoding="async">
                     <div class="project-img-overlay"></div>
                 </div>
                 <div class="project-body">
@@ -2004,7 +1777,7 @@
         <h2 class="section-title">Education</h2>
         <div class="education-timeline">
             <div class="edu-card">
-                <div class="edu-icon edu-icon-logo"><img src="PhotoshopExtension_Image (3).png" alt="B.Tech logo"></div>
+                <div class="edu-icon edu-icon-logo"><img src="PhotoshopExtension_Image (3).png" alt="B.Tech logo" loading="lazy" decoding="async"></div>
                 <div class="edu-details">
                     <h3>B.Tech in Computer Science & Engineering</h3>
                     <p class="edu-institution">Lovely Professional University, Punjab</p>
@@ -2012,7 +1785,7 @@
                 </div>
             </div>
             <div class="edu-card">
-                <div class="edu-icon edu-icon-logo"><img src="narayana-logo.png" alt="Narayana logo"></div>
+                <div class="edu-icon edu-icon-logo"><img src="narayana-logo.png" alt="Narayana logo" loading="lazy" decoding="async"></div>
                 <div class="edu-details">
                     <h3>Intermediate (MPC)</h3>
                     <p class="edu-institution">Narayana Junior College, Hyderabad</p>
@@ -2197,7 +1970,6 @@
 <!-- Glass cursor -->
 <div id="cursor" aria-hidden="true"></div>
 
-<script src="sshank.js"></script>
 
 </body>
 </html>
