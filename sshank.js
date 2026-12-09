@@ -1,13 +1,11 @@
-// ============================================================
-//  sshank.js — Animations & Interactivity for Shashank Resume
-// ============================================================
+
 (function () {
 
-    // ========== PRELOADER INTRO ANIMATION ==========
+   
     const preloader = document.getElementById('preloader');
     const preloaderParticles = document.getElementById('preloaderParticles');
 
-    // Spawn floating sparkle dots
+
     const isMobile = window.innerWidth <= 880;
     const preloaderDotCount = isMobile ? 10 : 25;
     if (preloaderParticles) {
@@ -28,7 +26,7 @@
         }
     }
 
-    // Dismiss preloader
+  
     function dismissPreloader() {
         if (!preloader) return;
         preloader.classList.add('exit');
@@ -41,10 +39,10 @@
         }, 1200);
     }
 
-    // Start exit after 3 seconds
+
     setTimeout(dismissPreloader, 3000);
 
-    // ========== SMOOTH SCROLL FOR NAV LINKS ==========
+ 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const target = document.querySelector(this.getAttribute('href'));
@@ -57,7 +55,7 @@
         });
     });
 
-    // ========== SCROLL PROGRESS BAR ==========
+    
     const progressBar = document.getElementById('scroll-progress');
     function updateProgress() {
         const scrollTop = window.scrollY;
@@ -67,7 +65,7 @@
     }
     window.addEventListener('scroll', updateProgress, { passive: true });
 
-    // ========== NAV SCROLL EFFECTS ==========
+    
     const nav = document.querySelector('.nav');
     const navLinks = document.querySelectorAll('.nav-links a');
     const sections = document.querySelectorAll('section[id]');
@@ -75,14 +73,14 @@
     function updateNav() {
         const scrollY = window.scrollY;
 
-        // Nav background on scroll
+      
         if (scrollY > 50) {
             nav.classList.add('scrolled');
         } else {
             nav.classList.remove('scrolled');
         }
 
-        // Active section highlighting
+      
         let current = '';
         sections.forEach(section => {
             const top = section.offsetTop - 120;
@@ -100,7 +98,7 @@
     }
     window.addEventListener('scroll', updateNav, { passive: true });
 
-    // ========== SCROLL TO TOP BUTTON ==========
+   
     const scrollTopBtn = document.getElementById('scrollTop');
     window.addEventListener('scroll', () => {
         if (window.scrollY > 400) {
@@ -113,7 +111,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // ========== FLOATING PARTICLES ==========
+   
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
     let W, H;
@@ -184,7 +182,7 @@
     }
     animateParticles();
 
-    // ========== GLASS CURSOR ==========
+   
     const cursor = document.getElementById('cursor');
     let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     let pos = { x: mouse.x, y: mouse.y };
@@ -216,7 +214,7 @@
     }
     renderCursor();
 
-    // ========== TYPING EFFECT ==========
+   
     const roleEl = document.querySelector('.hero-role');
     if (roleEl) {
         const fullText = roleEl.textContent.trim();
@@ -233,7 +231,7 @@
         setTimeout(typeChar, 600);
     }
 
-    // ========== SCROLL-REVEAL (IntersectionObserver) ==========
+   
     const revealEls = document.querySelectorAll('.section, .quote-section, .contact-grid, .hero-cta');
     revealEls.forEach(el => {
         if (!el.classList.contains('reveal') && !el.classList.contains('reveal-scale') && !el.classList.contains('reveal-left')) {
@@ -251,7 +249,6 @@
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => revObs.observe(el));
 
-    // ========== STAGGERED SKILL POP-IN ==========
     const skillObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -267,7 +264,6 @@
     if (skillsContainer) skillObs.observe(skillsContainer);
     document.querySelectorAll('.skills-grid').forEach(grid => skillObs.observe(grid));
 
-    // ========== CERTIFICATE PDF PREVIEWS ==========
     document.querySelectorAll('.cert-card[href$=".pdf"]').forEach(card => {
         const pdfHref = card.getAttribute('href');
         if (!pdfHref) return;
@@ -281,7 +277,6 @@
         card.insertBefore(preview, card.firstChild);
     });
 
-    // ========== SECTION TITLE UNDERLINE ANIMATE ==========
     const titleObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -292,7 +287,6 @@
     }, { threshold: 0.5 });
     document.querySelectorAll('.section-title').forEach(t => titleObs.observe(t));
 
-    // ========== PROJECT CARD MOUSE GLOW ==========
     document.querySelectorAll('.project').forEach(card => {
         card.addEventListener('mousemove', e => {
             const r = card.getBoundingClientRect();
@@ -303,7 +297,6 @@
         });
     });
 
-    // ========== STAGGERED PROJECT ENTRANCE ==========
     const projObs = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
@@ -324,7 +317,6 @@
     const projGrid = document.querySelector('.projects-grid');
     if (projGrid) projObs.observe(projGrid);
 
-    // ========== BUTTON RIPPLE EFFECT ==========
     document.querySelectorAll('.btn').forEach(btn => {
         btn.addEventListener('click', function (e) {
             const ripple = document.createElement('span');
@@ -339,7 +331,6 @@
         });
     });
 
-    // ========== PHOTO PARALLAX TILT ==========
     const photo = document.querySelector('.photo');
     if (photo) {
         photo.addEventListener('mousemove', e => {
