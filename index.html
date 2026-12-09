@@ -784,6 +784,11 @@
             56%{transform:scale(1)}
         }
 
+        html:not(.scroll-reveals-ready) :is(.reveal,.reveal-left,.reveal-right,.reveal-scale,.skill){
+            opacity:1;
+            transform:none;
+        }
+
         /* ========== SCROLL REVEAL ========== */
         .reveal{
             opacity:0;transform:translateY(40px);
@@ -1464,11 +1469,12 @@
 
         #preloader{
             position:fixed;inset:0;z-index:99999;
-            display:flex;align-items:center;justify-content:center;
+            display:none;align-items:center;justify-content:center;
             pointer-events:all;
             background:var(--bg);
         }
-        #preloader.done{pointer-events:none;display:none}
+        body.loading #preloader,body.loaded #preloader{display:flex}
+        body.loaded #preloader.done{pointer-events:none;display:none}
 
         .preloader-bg{
             position:absolute;inset:0;
@@ -1812,7 +1818,7 @@
             to  {transform:translateX(-50%) translateY(-50%) rotate(-360deg)}
         }
     </style>
-<body class="loading">
+<body>
 
 <!-- ========== PRELOADER / INTRO ANIMATION ========== -->
 <div id="preloader">
@@ -1824,6 +1830,51 @@
     </div>
     <div class="preloader-sparkles" id="preloaderParticles"></div>
 </div>
+
+<script>
+(function () {
+    const preloader = document.getElementById('preloader');
+    document.body.classList.add('loading');
+    const preloaderParticles = document.getElementById('preloaderParticles');
+
+
+    const isMobile = window.innerWidth <= 880;
+    const preloaderDotCount = isMobile ? 10 : 25;
+    if (preloaderParticles) {
+        for (let i = 0; i < preloaderDotCount; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'preloader-dot';
+            dot.style.left = Math.random() * 100 + '%';
+            dot.style.top = Math.random() * 100 + '%';
+            dot.style.setProperty('--dx', (Math.random() - 0.5) * 150 + 'px');
+            dot.style.setProperty('--dy', (Math.random() - 0.5) * 150 + 'px');
+            dot.style.setProperty('--dur', (1.5 + Math.random() * 2) + 's');
+            dot.style.setProperty('--delay', (Math.random() * 1.5) + 's');
+            const size = (2 + Math.random() * 3) + 'px';
+            dot.style.width = size;
+            dot.style.height = size;
+            dot.style.background = ['#3dd3ff', '#6c63ff', '#ff6bca', '#fff'][Math.floor(Math.random() * 4)];
+            preloaderParticles.appendChild(dot);
+        }
+    }
+
+
+    function dismissPreloader() {
+        if (!preloader) return;
+        preloader.classList.add('exit');
+        setTimeout(() => {
+            document.body.classList.remove('loading');
+            document.body.classList.add('loaded');
+        }, 300);
+        setTimeout(() => {
+            preloader.classList.add('done');
+        }, 1200);
+    }
+
+
+    setTimeout(dismissPreloader, 3000);
+})();
+</script>
 
 <!-- Scroll progress indicator -->
 <div id="scroll-progress" aria-hidden="true"></div>

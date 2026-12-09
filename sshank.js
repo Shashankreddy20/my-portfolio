@@ -1,48 +1,7 @@
 
 (function () {
-
-   
-    const preloader = document.getElementById('preloader');
-    const preloaderParticles = document.getElementById('preloaderParticles');
-
-
     const isMobile = window.innerWidth <= 880;
-    const preloaderDotCount = isMobile ? 10 : 25;
-    if (preloaderParticles) {
-        for (let i = 0; i < preloaderDotCount; i++) {
-            const dot = document.createElement('div');
-            dot.className = 'preloader-dot';
-            dot.style.left = Math.random() * 100 + '%';
-            dot.style.top = Math.random() * 100 + '%';
-            dot.style.setProperty('--dx', (Math.random() - 0.5) * 150 + 'px');
-            dot.style.setProperty('--dy', (Math.random() - 0.5) * 150 + 'px');
-            dot.style.setProperty('--dur', (1.5 + Math.random() * 2) + 's');
-            dot.style.setProperty('--delay', (Math.random() * 1.5) + 's');
-            const size = (2 + Math.random() * 3) + 'px';
-            dot.style.width = size;
-            dot.style.height = size;
-            dot.style.background = ['#3dd3ff', '#6c63ff', '#ff6bca', '#fff'][Math.floor(Math.random() * 4)];
-            preloaderParticles.appendChild(dot);
-        }
-    }
 
-  
-    function dismissPreloader() {
-        if (!preloader) return;
-        preloader.classList.add('exit');
-        setTimeout(() => {
-            document.body.classList.remove('loading');
-            document.body.classList.add('loaded');
-        }, 300);
-        setTimeout(() => {
-            preloader.classList.add('done');
-        }, 1200);
-    }
-
-
-    setTimeout(dismissPreloader, 3000);
-
- 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const target = document.querySelector(this.getAttribute('href'));
@@ -232,6 +191,8 @@
     }
 
    
+    if (!('IntersectionObserver' in window)) return;
+
     const revealEls = document.querySelectorAll('.section, .quote-section, .contact-grid, .hero-cta');
     revealEls.forEach(el => {
         if (!el.classList.contains('reveal') && !el.classList.contains('reveal-scale') && !el.classList.contains('reveal-left')) {
@@ -263,6 +224,7 @@
     const skillsContainer = document.querySelector('.skills-grid');
     if (skillsContainer) skillObs.observe(skillsContainer);
     document.querySelectorAll('.skills-grid').forEach(grid => skillObs.observe(grid));
+    document.documentElement.classList.add('scroll-reveals-ready');
 
     document.querySelectorAll('.cert-card[href$=".pdf"]').forEach(card => {
         const pdfHref = card.getAttribute('href');
